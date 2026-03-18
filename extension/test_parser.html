@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>parser.js Unit Tests</title>
+  <style>
+    body { font-family: monospace; font-size: 13px; padding: 16px; background: #1e1e1e; color: #ccc; }
+    h1 { color: #ff9900; margin-bottom: 16px; }
+    .pass { color: #4caf50; }
+    .fail { color: #f44336; font-weight: bold; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: #333; padding: 6px 10px; text-align: left; color: #aaa; }
+    td { padding: 5px 10px; border-bottom: 1px solid #333; }
+    #summary { margin-top: 16px; font-size: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>parser.js Unit Tests</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>結果</th>
+        <th>タイトル</th>
+        <th>期待 qty</th>
+        <th>期待 label</th>
+        <th>実際 qty</th>
+        <th>実際 label</th>
+      </tr>
+    </thead>
+    <tbody id="results"></tbody>
+  </table>
+  <div id="summary"></div>
+
+  <script src="lib/parser.js"></script>
+  <script>
+    const cases = [
+      { title: "アリエール 超抗菌プレミアム 625g×6袋",  expectedQty: 3750, expectedLabel: "円/g"  },
+      { title: "ボールド 洗濯洗剤 液体 1.5kg×3本",      expectedQty: 4500, expectedLabel: "円/g"  },
+      { title: "アタック 洗濯洗剤 500ml×4本",           expectedQty: 2000, expectedLabel: "円/ml" },
+      { title: "ナノックス 洗濯洗剤 液体 2.1kg",        expectedQty: 2100, expectedLabel: "円/g"  },
+      { title: "ダウニー 柔軟剤 750ml",                 expectedQty:  750, expectedLabel: "円/ml" },
+      { title: "アリエール 洗濯洗剤 40回分",            expectedQty:   40, expectedLabel: "円/回" },
+      { title: "アリエール 625gｘ6袋 (全角x)",          expectedQty: 3750, expectedLabel: "円/g"  },
+      { title: "洗濯洗剤 詰め替え用",                   expectedQty: null, expectedLabel: null    },
+    ];
+
+    // calcUnitPrice test
+    const unitPriceResult = window.AmazonParser.calcUnitPrice(2442, 5160);
+    const unitPricePass = Math.abs(unitPriceResult - 0.473) < 0.001;
+
+    let pass = 0, fail = 0;
+    const tbody = document.getElementById("results");
+
+    cases.forEach(({ title, expectedQty, expectedLabel }) => {
+      const result = window.AmazonParser.extractQuantity(title);
+      const actualQty = result?.qty ?? null;
+      const actualLabel = result?.unitLabel ?? null;
+
+      const qtyMatch = expectedQty === null ? actualQty === null : Math.abs(actualQty - expectedQty) < 0.01;
+      const labelMatch = actualLabel === expectedLabel;
+      const ok = qtyMatch && labelMatch;
+
+      if (ok) pass++; else fail++;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="${ok ? 'pass' : 'fail'}">${ok ? "PASS" : "FAIL"}</td>
+        <td>${title}</td>
+        <td>${expectedQty ?? "null"}</td>
+        <td>${expectedLabel ?? "null"}</td>
+        <td>${actualQty ?? "null"}</td>
+        <td>${actualLabel ?? "null"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // calcUnitPrice row
+    if (unitPricePass) pass++; else fail++;
+    const utr = document.createElement("tr");
+    utr.innerHTML = `
+      <td class="${unitPricePass ? 'pass' : 'fail'}">${unitPricePass ? "PASS" : "FAIL"}</td>
+      <td>calcUnitPrice(2442, 5160)</td>
+      <td>0.473</td><td>-</td>
+      <td>${unitPriceResult}</td><td>-</td>
+    `;
+    tbody.appendChild(utr);
+
+    const total = pass + fail;
+    document.getElementById("summary").innerHTML =
+      `<span class="${fail === 0 ? 'pass' : 'fail'}">${pass}/${total} passed${fail > 0 ? ` — ${fail} FAILED` : " — All OK!"}</span>`;
+  </script>
+</body>
+</html>

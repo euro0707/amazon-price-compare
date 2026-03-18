@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Amazon グラム単価チェッカー</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Amazon グラム単価チェッカー</h1>
+  </header>
+
+  <main>
+    <section id="add-section" style="display: none;">
+      <button id="btn-add">この商品を追加</button>
+      <p id="status-msg"></p>
+    </section>
+
+    <section id="compare-section">
+      <table id="compare-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>商品名</th>
+            <th>価格</th>
+            <th>容量</th>
+            <th>単価</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="compare-tbody"></tbody>
+      </table>
+      <p id="empty-msg">比較リストは空です。Amazon商品ページで商品を追加してください。</p>
+    </section>
+  </main>
+
+  <footer>
+    <section id="sheets-section">
+      <div id="sheets-config">
+        <input id="input-sheet-id" placeholder="スプレッドシートIDを入力" />
+        <button id="btn-save-sheet-id">保存</button>
+        <button id="btn-cancel-sheet-id">キャンセル</button>
+      </div>
+      <div id="sheets-actions">
+        <button id="btn-export-sheets">Sheetsに書き出す</button>
+        <button id="btn-config-sheets" title="スプレッドシートIDを設定">⚙</button>
+      </div>
+      <p id="sheets-msg"></p>
+    </section>
+    <button id="btn-clear">リストをクリア</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
